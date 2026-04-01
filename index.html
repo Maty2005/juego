@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Bosque Eterno</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --dark: #0a0d14;
+    --dark-mid: #131824;
+    --green-deep: #0d1f0f;
+    --green-mid: #1a3a1e;
+    --green-accent: #3a7d44;
+    --text: #e2ddc8;
+    --text-dim: #8a9e7a;
+    --name-color: #7ecf8e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--dark);
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(13,31,15,0.9) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(10,18,12,0.8) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(20,35,22,0.4) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--dur) ease-in-out infinite;
+    animation-delay: var(--delay);
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.4); }
+  }
+
+  /* Luciérnagas flotantes */
+  .firefly {
+    position: fixed;
+    width: 3px; height: 3px;
+    background: #7ecf8e;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px rgba(126,207,142,0.6);
+    animation: fly var(--fly-dur) ease-in-out infinite alternate, twinkle var(--twink-dur) ease-in-out infinite;
+    animation-delay: var(--delay);
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes fly {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(var(--dx), var(--dy)); }
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 740px; margin: 0 auto;
+    padding: 2rem 1.5rem;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .card {
+    background: linear-gradient(160deg, rgba(18,28,20,0.97) 0%, rgba(10,13,12,0.99) 100%);
+    border: 1px solid rgba(58,125,68,0.25);
+    border-radius: 3px;
+    padding: 3rem 2.5rem;
+    width: 100%;
+    position: relative;
+    box-shadow:
+      0 0 80px rgba(20,60,25,0.4),
+      0 0 160px rgba(10,30,12,0.2),
+      inset 0 0 50px rgba(0,0,0,0.6);
+  }
+
+  .card::before { content: '❧'; position: absolute; top: 1rem; left: 1.2rem; color: var(--green-accent); font-size: 1rem; opacity: 0.5; }
+  .card::after  { content: '❧'; position: absolute; bottom: 1rem; right: 1.2rem; color: var(--green-accent); font-size: 1rem; opacity: 0.5; transform: scaleX(-1); }
+
+  .corner { position: absolute; width: 22px; height: 22px; border-color: rgba(58,125,68,0.4); border-style: solid; }
+  .corner.tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+  .corner.tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; }
+  .corner.br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+
+  .chapter-label {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.55rem; color: var(--green-accent);
+    letter-spacing: 0.35em; text-transform: uppercase;
+    text-align: center; margin-bottom: 0.4rem; opacity: 0.8;
+  }
+
+  .scene-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+    color: var(--gold-light); text-align: center;
+    margin-bottom: 1.2rem; line-height: 1.4;
+    text-shadow: 0 0 25px rgba(201,168,76,0.35);
+  }
+
+  .divider { display: flex; align-items: center; gap: 0.8rem; margin: 1.2rem 0; }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, rgba(58,125,68,0.35), transparent); }
+  .divider-gem { color: var(--green-accent); font-size: 0.65rem; opacity: 0.7; }
+
+  .story-text {
+    font-size: 1.13rem; line-height: 1.95;
+    color: var(--text); text-align: justify; hyphens: auto;
+  }
+  .story-text .name { color: var(--name-color); font-style: italic; font-weight: 600; }
+  .story-text em { color: var(--text-dim); font-style: italic; }
+  .story-text .spoken { color: #b8d4be; font-style: italic; }
+  .story-text p + p { margin-top: 0.9rem; }
+
+  .choices { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .choice-btn {
+    background: transparent;
+    border: 1px solid rgba(58,125,68,0.2);
+    color: var(--text);
+    font-family: 'Crimson Text', serif; font-size: 1.05rem;
+    padding: 0.9rem 1.5rem; text-align: left;
+    cursor: pointer; border-radius: 2px;
+    transition: all 0.3s ease; position: relative;
+  }
+  .choice-btn:hover {
+    border-color: rgba(58,125,68,0.6);
+    background: rgba(58,125,68,0.07);
+    color: var(--name-color);
+    padding-left: 2rem;
+    box-shadow: 0 0 18px rgba(58,125,68,0.12);
+  }
+  .choice-btn::before {
+    content: '▶'; font-size: 0.55rem; color: var(--green-accent);
+    margin-right: 0.7rem; opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    transform: translateX(-4px); display: inline-block;
+  }
+  .choice-btn:hover::before { opacity: 1; transform: translateX(0); }
+
+  .emoji-scene { text-align: center; font-size: 2.8rem; margin-bottom: 0.8rem; filter: drop-shadow(0 0 12px rgba(126,207,142,0.35)); }
+
+  .progress-bar { width: 100%; height: 2px; background: rgba(58,125,68,0.1); border-radius: 1px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(to right, var(--green-accent), var(--gold)); border-radius: 1px; transition: width 0.9s ease; box-shadow: 0 0 8px rgba(58,125,68,0.5); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.65s ease forwards; }
+
+  /* Pantalla de nombre */
+  .name-input {
+    width: 100%; background: rgba(18,28,20,0.8);
+    border: 1px solid rgba(58,125,68,0.35);
+    border-radius: 2px; color: var(--name-color);
+    font-family: 'Crimson Text', serif; font-size: 1.3rem;
+    padding: 0.85rem 1.2rem; text-align: center;
+    outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+    margin: 1.5rem 0 0.5rem;
+  }
+  .name-input:focus { border-color: rgba(58,125,68,0.7); box-shadow: 0 0 20px rgba(58,125,68,0.15); }
+  .name-input::placeholder { color: rgba(138,158,122,0.4); font-style: italic; }
+
+  .start-btn {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, rgba(58,125,68,0.18), rgba(58,125,68,0.05));
+    border: 1px solid rgba(58,125,68,0.45);
+    color: var(--name-color);
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.75rem;
+    letter-spacing: 0.2em; padding: 1rem;
+    cursor: pointer; border-radius: 2px; margin-top: 0.8rem;
+    transition: all 0.3s; text-shadow: 0 0 10px rgba(126,207,142,0.3);
+  }
+  .start-btn:hover {
+    background: linear-gradient(135deg, rgba(58,125,68,0.28), rgba(58,125,68,0.1));
+    box-shadow: 0 0 25px rgba(58,125,68,0.2); transform: translateY(-1px);
+  }
+
+  .big-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    color: var(--gold-light); text-align: center;
+    line-height: 1.25; margin-bottom: 0.4rem;
+    text-shadow: 0 0 30px rgba(201,168,76,0.45);
+  }
+  .subtitle {
+    font-size: 0.95rem; color: var(--text-dim);
+    text-align: center; letter-spacing: 0.2em;
+    font-style: italic; margin-bottom: 1.5rem;
+  }
+
+  /* Final */
+  @keyframes pulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(126,207,142,0.4)); } 50% { transform: scale(1.06); filter: drop-shadow(0 0 22px rgba(126,207,142,0.7)); } }
+  .big-emoji-final { font-size: 4rem; display: block; text-align: center; margin-bottom: 1rem; animation: pulse 2.5s ease-in-out infinite; }
+
+  .restart-btn {
+    background: linear-gradient(135deg, rgba(58,125,68,0.15), rgba(58,125,68,0.04));
+    border: 1px solid rgba(58,125,68,0.4);
+    color: var(--name-color);
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.7rem;
+    letter-spacing: 0.15em; padding: 0.85rem 2rem;
+    cursor: pointer; border-radius: 2px; margin-top: 2rem;
+    transition: all 0.3s; display: block; margin-left: auto; margin-right: auto;
+  }
+  .restart-btn:hover { background: rgba(58,125,68,0.2); box-shadow: 0 0 20px rgba(58,125,68,0.2); }
+
+  .error-msg { color: #e87a7a; font-size: 0.9rem; text-align: center; margin-top: 0.4rem; font-style: italic; min-height: 1.2rem; }
+
+  /* Badge de poder descubierto */
+  .poder-badge {
+    background: rgba(58,125,68,0.12);
+    border: 1px solid rgba(58,125,68,0.3);
+    border-radius: 2px; padding: 0.6rem 1rem;
+    margin-top: 1.2rem; text-align: center;
+    font-size: 0.9rem; color: var(--name-color);
+    font-style: italic; letter-spacing: 0.05em;
+    animation: fadeIn 1s ease 0.5s both;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div id="fireflies"></div>
+
+<div class="container">
+  <div class="card" id="game-card">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <div id="game-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════════
+let nombreJugador = '';
+let generoJugador = 'f'; // 'f' o 'm'
+let poderesDescubiertos = [];
+
+function N() { return `<span class="name">${nombreJugador}</span>`; }
+function S(t) { return `<span class="spoken">${t}</span>`; }
+
+// Pronombres según género
+function el()  { return generoJugador === 'm' ? 'él'  : 'ella'; }
+function lo()  { return generoJugador === 'm' ? 'lo'  : 'la'; }
+function del_() { return generoJugador === 'm' ? 'del' : 'de'; }
+function un()  { return generoJugador === 'm' ? 'un'  : 'una'; }
+function al_()  { return generoJugador === 'm' ? 'al'  : 'a la'; }
+function su()  { return 'su'; }
+// Adjetivos
+function solo()    { return generoJugador === 'm' ? 'solo'    : 'sola'; }
+function cansado() { return generoJugador === 'm' ? 'cansado' : 'cansada'; }
+function seguro()  { return generoJugador === 'm' ? 'seguro'  : 'segura'; }
+function ridículo(){ return generoJugador === 'm' ? 'ridículo' : 'ridícula'; }
+// Títulos que cambian según género
+function guardian(){ return generoJugador === 'm' ? 'El Guardián' : 'La Guardiana'; }
+function tituloGuardian(){ return generoJugador === 'm' ? 'El Guardián del Bosque' : 'La Guardiana del Bosque'; }
+
+// ══════════════════════════════════════════════════════════
+//  HISTORIA
+// ══════════════════════════════════════════════════════════
+function getHistoria() {
+  const n = nombreJugador;
+  return {
+
+    // ── PRÓLOGO ─────────────────────────────────────────
+    prologo: {
+      capitulo: 'Prólogo',
+      titulo: 'La Noche en que Todo Empezó',
+      emoji: '🌙',
+      texto: `<p>La luna llena está en lo más alto del cielo cuando ${N()} escucha algo que no debería poder escuchar: un latido. No el suyo, sino el del Bosque Eterno que se extiende detrás de la casa de su abuela, ese bosque al que le prohibieron entrar desde ${generoJugador === 'm' ? 'niño' : 'niña'} sin que nadie le explicara por qué.</p>
+<p>El latido late al ritmo del suyo. <em>Llámalo curiosidad, llámalo destino</em>, pero los pies de ${N()} ya ${lo()} están llevando hacia los árboles antes de que su mente tome ninguna decisión.</p>
+<p>En el umbral donde la hierba del jardín se convierte en musgo del bosque, encuentra algo en el suelo: un medallón de madera tallada con la figura de un árbol cuyas raíces se convierten en estrellas. Al tomarlo, siente un pulso cálido contra la palma. Como si el medallón llevara tiempo esperándola.</p>`,
+      opciones: [
+        { texto: 'Ponerse el medallón y entrar al bosque siguiendo el latido', siguiente: 'primer_paso' },
+        { texto: 'Volver a la casa a buscar la linterna antes de entrar', siguiente: 'linterna' }
+      ],
+      progreso: 8
+    },
+
+    linterna: {
+      capitulo: 'Prólogo',
+      titulo: 'La Luz Propia',
+      emoji: '🕯️',
+      texto: `<p>${N()} regresa a la casa y rebusca en el cajón de la cocina hasta encontrar la linterna de su abuela, una vieja de metal con la pintura descascarada. Cuando la enciende, la luz que proyecta tiene un tono levemente verdoso, como si el metal hubiera absorbido años de bosque.</p>
+<p>De vuelta en el umbral, nota algo que antes no vio: entre el musgo, huellas de pisadas que llevan hacia adentro. Son pequeñas, quizás de un zorro o de algo que camina en dos patas pero no es humano. Frescas. De esta misma noche.</p>
+<p>${N()} aprieta el medallón con una mano y la linterna con la otra, y da el primer paso dentro del Bosque Eterno.</p>`,
+      opciones: [
+        { texto: 'Seguir las huellas misteriosas', siguiente: 'primer_paso' },
+        { texto: 'Ignorar las huellas y avanzar hacia donde suena el latido', siguiente: 'primer_paso' }
+      ],
+      progreso: 12
+    },
+
+    primer_paso: {
+      capitulo: 'Capítulo I',
+      titulo: 'El Bosque que Respira',
+      emoji: '🌿',
+      texto: `<p>El Bosque Eterno cambia en cuanto ${N()} cruza el umbral. No de golpe, sino poco a poco: los sonidos de la noche quedan atrás, reemplazados por algo más antiguo. El viento no sopla aquí, pero las hojas se mueven igual. Los árboles tienen cortezas con patrones que parecen caras si los mirás demasiado tiempo.</p>
+<p>El medallón pulsa con más fuerza y el latido que ${N()} escucha se convierte, despacio, en algo que casi podría llamarse música. Una nota larga, grave, que sale de todas partes al mismo tiempo.</p>
+<p>Después de caminar un rato, el bosque se bifurca. A la izquierda, el musgo cubre los árboles hasta las ramas más altas y hay una luz azul pálida en la distancia. A la derecha, los árboles están quemados por la base pero siguen vivos, con brotes nuevos empujando desde la madera carbonizada.</p>`,
+      opciones: [
+        { texto: 'Ir hacia la luz azul por el camino cubierto de musgo', siguiente: 'camino_musgo' },
+        { texto: 'Seguir el camino de los árboles quemados que siguen vivos', siguiente: 'camino_quemado' }
+      ],
+      progreso: 20
+    },
+
+    // ── CAPÍTULO I — RAMA MUSGO ──────────────────────────
+    camino_musgo: {
+      capitulo: 'Capítulo I',
+      titulo: 'La Guardiana del Estanque',
+      emoji: '💧',
+      texto: `<p>La luz azul proviene de un estanque perfecto, sin una sola hoja en la superficie. Alrededor de él, hongos del tamaño de sombrillas emiten ese resplandor frío y constante.</p>
+<p>En el centro del estanque, de pie sobre el agua como si fuera tierra firme, hay una mujer vieja con el cabello trenzado de liquen y ojos del color del agua profunda. Mira a ${N()} sin sorpresa.</p>
+<p>${S('"Tardaste tres noches en venir desde que encontramos el medallón para que lo encontraras tú"')}, dice. Su voz suena como agua sobre piedras. ${S('"El bosque tiene memoria. Y vos también vas a tenerla, si querés."')}</p>
+<p>La anciana extiende una mano. En la palma, una semilla negra que late exactamente al ritmo del medallón.</p>`,
+      opciones: [
+        { texto: 'Tomar la semilla — la confianza también es una forma de valentía', siguiente: 'semilla_aceptada' },
+        { texto: 'Preguntar qué hace esa semilla antes de tomarla', siguiente: 'semilla_pregunta' }
+      ],
+      progreso: 33
+    },
+
+    semilla_pregunta: {
+      capitulo: 'Capítulo I',
+      titulo: 'La Memoria que se Hereda',
+      emoji: '🌱',
+      texto: `<p>${S('"¿Qué es esa semilla?"')}, pregunta ${N()}.</p>
+<p>La anciana no parece molesta por la pregunta. Al contrario, inclina la cabeza como si la respuesta fuera larga y estuviera eligiendo la versión corta.</p>
+<p>${S('"Es memoria"')}, dice. ${S('"Cada árbol de este bosque tiene una. Cuando un árbol muere, su memoria vuelve al suelo en forma de semilla. Esta pertenecía al Árbol Primero, el que existía antes que todos los demás. Fue cortado hace tres siglos por alguien que quería que el bosque olvidara. Pero la semilla sobrevivió."')}</p>
+<p>La anciana da un paso sobre el agua. ${S('"Si la tomás, vas a poder escuchar lo que los árboles recuerdan. Es un don, pero también es un peso. No todo recuerdo es hermoso."')}</p>`,
+      opciones: [
+        { texto: 'Tomar la semilla de todas formas', siguiente: 'semilla_aceptada' },
+        { texto: 'Preguntar si hay otra manera de ayudar al bosque sin tomar la semilla', siguiente: 'otro_camino_i' }
+      ],
+      progreso: 38
+    },
+
+    otro_camino_i: {
+      capitulo: 'Capítulo I',
+      titulo: 'El Camino Sin Atajo',
+      emoji: '🍃',
+      texto: `<p>La anciana estudia a ${N()} durante un momento largo. Luego hace algo inesperado: sonríe.</p>
+<p>${S('"Bien"')}, dice. ${S('"Los que preguntan si hay otra manera suelen ser los que encuentran la mejor."')}</p>
+<p>En lugar de la semilla, le ofrece algo distinto: una hoja seca del tamaño de su mano, con venas que brillan levemente dorado. ${S('"Esto no te dará el don de golpe. Lo irás descubriendo a medida que avancés. Es más lento pero más tuyo."')}</p>
+<p>${N()} toma la hoja. Al contacto, siente algo que no puede describir exactamente: como si el bosque la reconociera.</p>`,
+      opciones: [
+        { texto: 'Continuar hacia el corazón del bosque', siguiente: 'corazon_bosque' }
+      ],
+      progreso: 42,
+      poder: 'Escucha gradual del bosque'
+    },
+
+    semilla_aceptada: {
+      capitulo: 'Capítulo I',
+      titulo: 'El Don que Duele',
+      emoji: '⚡',
+      texto: `<p>${N()} toma la semilla. Cabe perfectamente en su palma cerrada.</p>
+<p>Durante un segundo no pasa nada. Y después, todo pasa al mismo tiempo.</p>
+<p>Las voces de los árboles llegan como una ola: cientos de años de memoria, tormentas, sequías, animales que nacieron y murieron bajo sus ramas, estaciones que se repitieron hasta que dejaron de repetirse igual. ${N()} cae de rodillas con la intensidad de todo eso.</p>
+<p>La anciana la sostiene antes de que toque el suelo. ${S('"Respira"')}, dice. ${S('"No tenés que entenderlo todo ahora. Solo escuchá una voz por vez."')}</p>
+<p>Despacio, ${N()} aprende a filtrar el ruido. Y entre todo, escucha algo urgente: una voz de árbol que repite, una y otra vez, una dirección.</p>`,
+      opciones: [
+        { texto: 'Seguir la dirección que indica la voz del árbol', siguiente: 'corazon_bosque' }
+      ],
+      progreso: 42,
+      poder: 'Memoria de los árboles'
+    },
+
+    // ── CAPÍTULO I — RAMA QUEMADO ────────────────────────
+    camino_quemado: {
+      capitulo: 'Capítulo I',
+      titulo: 'Lo que Sobrevive al Fuego',
+      emoji: '🔥',
+      texto: `<p>Los árboles quemados tienen algo que los árboles sanos no tienen: honestidad. Muestran exactamente lo que les pasó sin ocultarlo. Y aun así, siguen vivos, con brotes verdes empujando desde la madera negra como una declaración.</p>
+<p>En el centro de este camino, ${N()} encuentra a un chico de su edad sentado sobre un tronco caído. Tiene el cabello lleno de ceniza y los ojos del color del carbón encendido. Está mirando sus propias manos como si no las reconociera.</p>
+<p>Al verla, no se asusta. Dice, con una voz cansada: ${S('"Otro humano. Hacía tiempo."')}</p>
+<p>Hay algo en su expresión que no cuadra del todo, algo levemente fuera de lugar en la forma en que la luz lo atraviesa.</p>`,
+      opciones: [
+        { texto: 'Acercarse y preguntar qué le pasó', siguiente: 'chico_ceniza' },
+        { texto: 'Mantener la distancia y preguntar quién es desde donde está', siguiente: 'chico_ceniza_distancia' }
+      ],
+      progreso: 33
+    },
+
+    chico_ceniza_distancia: {
+      capitulo: 'Capítulo I',
+      titulo: 'El Fantasma del Incendio',
+      emoji: '👤',
+      texto: `<p>${S('"¿Quién sos?"')}, pregunta ${N()} sin moverse.</p>
+<p>El chico mira el espacio entre los dos. ${S('"Me llamo Aran. O me llamaba. No sé bien cómo funciona cuando ya no tenés cuerpo."')}</p>
+<p>Eso explica la luz que lo atraviesa.</p>
+<p>${S('"El incendio fue hace diez años"')}, continúa. ${S('"No salí a tiempo. Pero el bosque me retuvo acá porque dice que tengo algo pendiente. No sé qué es. Llevo diez años sin saber qué es."')}</p>
+<p>El medallón de ${N()} vibra una vez, fuerte, como una respuesta.</p>`,
+      opciones: [
+        { texto: 'Decirle que tal vez pueda ayudarlo a encontrar lo pendiente', siguiente: 'aran_aliado' },
+        { texto: 'Preguntar si sabe algo sobre el latido que la trajo hasta acá', siguiente: 'aran_aliado' }
+      ],
+      progreso: 38
+    },
+
+    chico_ceniza: {
+      capitulo: 'Capítulo I',
+      titulo: 'El Fantasma del Incendio',
+      emoji: '👤',
+      texto: `<p>${N()} se acerca despacio. De cerca confirma lo que sospechaba: la luz de los hongos lo atraviesa ligeramente. No es humano, o al menos ya no completamente.</p>
+<p>${S('"Me llamo Aran"')}, dice él sin que le pregunten. ${S('"Soy lo que queda de alguien que no llegó a salir del incendio de hace diez años. El bosque me tiene acá porque dice que tengo algo pendiente."')}</p>
+<p>Hace una pausa. ${S('"Aunque sinceramente, ya me perdí de qué era."')}</p>
+<p>${N()} siente que el medallón late más fuerte. Como si el bosque estuviera diciéndole algo que aún no sabe leer.</p>`,
+      opciones: [
+        { texto: 'Ofrecerse a ayudarlo a encontrar lo pendiente', siguiente: 'aran_aliado' },
+        { texto: 'Preguntarle si sabe cómo llegar al corazón del bosque', siguiente: 'aran_aliado' }
+      ],
+      progreso: 38
+    },
+
+    aran_aliado: {
+      capitulo: 'Capítulo I',
+      titulo: 'Una Compañía Inesperada',
+      emoji: '🌟',
+      texto: `<p>Aran considera las palabras de ${N()} con una seriedad que no esperaba de alguien que lleva diez años sentado en el mismo tronco.</p>
+<p>${S('"El corazón del bosque"')}, repite. ${S('"Sé dónde está. Nunca pude llegar porque hay un umbral que los fantasmas no pueden cruzar solos. Pero con alguien vivo..."')}</p>
+<p>Se levanta del tronco. La luz lo atraviesa pero sus pies no dejan huella en el musgo.</p>
+<p>${S('"Te llevo hasta el umbral. Después tendrás que seguir sola. Pero al menos no te perdés."')}</p>
+<p>Así, ${N()} y el fantasma de Aran caminan juntos por el camino de los árboles quemados que siguen vivos. Hay algo apropiado en eso.</p>`,
+      opciones: [
+        { texto: 'Continuar hacia el corazón del bosque con Aran', siguiente: 'corazon_bosque' }
+      ],
+      progreso: 45,
+      poder: 'Ver y hablar con los que el bosque retiene'
+    },
+
+    // ── CAPÍTULO II ──────────────────────────────────────
+    corazon_bosque: {
+      capitulo: 'Capítulo II',
+      titulo: 'El Corazón que Falla',
+      emoji: '🌳',
+      texto: `<p>El corazón del Bosque Eterno es un árbol.</p>
+<p>No un árbol cualquiera: uno tan grande que su tronco tiene el diámetro de una casa, con raíces que emergen del suelo como olas detenidas y ramas que se pierden en una oscuridad que no es noche sino algo anterior a la noche. Su corteza está cubierta de inscripciones que cambian si las mirás demasiado tiempo.</p>
+<p>Y está enfermo.</p>
+<p>Se nota en el color de la corteza, gris donde debería ser marrón, y en las hojas que caen aunque no sea otoño. El latido que llevó a ${N()} hasta acá sale de este árbol, pero es irregular. Como un corazón que falla.</p>
+<p>En las raíces hay una cavidad, oscura y cálida, como una boca entreabierta. Y desde adentro, una voz muy vieja dice: ${S('"Finalmente."')}</p>`,
+      opciones: [
+        { texto: 'Entrar a la cavidad en las raíces', siguiente: 'dentro_arbol' },
+        { texto: 'Hablarle al árbol desde afuera primero', siguiente: 'hablar_arbol' }
+      ],
+      progreso: 55
+    },
+
+    hablar_arbol: {
+      capitulo: 'Capítulo II',
+      titulo: 'Las Palabras que Sanan',
+      emoji: '💬',
+      texto: `<p>${S('"¿Qué te está pasando?"')}, pregunta ${N()} en voz alta, sintiéndose levemente ${ridículo()}.</p>
+<p>Pero el árbol responde. No con palabras exactamente, sino con imágenes que se forman en la mente de ${N()} como recuerdos que no son suyos: alguien clavando algo en la corteza hace mucho tiempo, algo de metal y veneno lento. Una herida que no se cierra porque no se puede sacar desde afuera.</p>
+<p>${S('"¿La herida está adentro?"')}, dice ${N()}.</p>
+<p>Las ramas se mueven aunque no hay viento. Una respuesta.</p>
+<p>La cavidad en las raíces se hace un poco más grande, como una invitación.</p>`,
+      opciones: [
+        { texto: 'Entrar a la cavidad', siguiente: 'dentro_arbol' }
+      ],
+      progreso: 60
+    },
+
+    dentro_arbol: {
+      capitulo: 'Capítulo II',
+      titulo: 'El Interior del Mundo',
+      emoji: '✨',
+      texto: `<p>Adentro del árbol no hay madera ni oscuridad. Hay espacio, más del que debería caber, y una luz suave que viene de todas partes y de ninguna.</p>
+<p>En el centro de ese espacio hay algo clavado en la madera interior: un fragmento de metal negro, del tamaño de un puño, cubierto de inscripciones que duelen un poco si las mirás directo. Emana algo que ${N()} no puede nombrar exactamente, pero que reconoce como lo contrario de vida.</p>
+<p>Intentar sacarlo con las manos sería inútil. Está fusionado con la madera después de siglos.</p>
+<p>El medallón de ${N()} brilla con una intensidad nueva. Y en ese momento, algo en sus manos cambia: no duele, pero es definitivo. Como si una puerta se abriera en su interior.</p>`,
+      opciones: [
+        { texto: 'Usar el medallón para intentar extraer el fragmento', siguiente: 'extraccion_medallón' },
+        { texto: 'Preguntarle al árbol cómo quiere que lo ayude', siguiente: 'extraccion_pregunta' }
+      ],
+      progreso: 65
+    },
+
+    extraccion_pregunta: {
+      capitulo: 'Capítulo II',
+      titulo: 'La Forma Correcta',
+      emoji: '🌿',
+      texto: `<p>${N()} pone una mano sobre la madera interior del árbol y pregunta, en silencio esta vez: <em>¿Cómo querés que lo haga?</em></p>
+<p>La respuesta llega como calor subiendo por el brazo. No es sacar el fragmento, que ya forma parte del árbol después de tanto tiempo. Es transformarlo.</p>
+<p>Las inscripciones del fragmento son una maldición escrita en el idioma del olvido. Para neutralizarlas hace falta lo opuesto: el idioma del recuerdo. Y ${N()} lo tiene, en el medallón, en la semilla o en la hoja, en lo que sea que lleve consigo esta noche.</p>
+<p>Entiende lo que tiene que hacer.</p>`,
+      opciones: [
+        { texto: 'Leer las inscripciones del medallón sobre el fragmento', siguiente: 'sanacion_exitosa' }
+      ],
+      progreso: 72
+    },
+
+    extraccion_medallón: {
+      capitulo: 'Capítulo II',
+      titulo: 'El Poder que Despierta',
+      emoji: '⚡',
+      texto: `<p>${N()} apoya el medallón sobre el fragmento de metal.</p>
+<p>El contacto produce algo que no es exactamente luz ni exactamente sonido pero tiene algo de los dos. Las inscripciones del fragmento se iluminan en rojo. Las inscripciones del medallón se iluminan en verde. Y entre las dos, en las manos de ${N()}, algo despierta que llevaba dormido toda su vida.</p>
+<p>No es magia como en los cuentos. Es más como recordar cómo respirar de una manera que antes no sabía. Sus manos saben qué hacer antes de que su cabeza lo decida.</p>
+<p>Las inscripciones rojas del fragmento empiezan a apagarse, una por una.</p>`,
+      opciones: [
+        { texto: 'Continuar hasta apagar todas las inscripciones', siguiente: 'sanacion_exitosa' }
+      ],
+      progreso: 72,
+      poder: 'Neutralizar maldiciones antiguas'
+    },
+
+    // ── CAPÍTULO III ─────────────────────────────────────
+    sanacion_exitosa: {
+      capitulo: 'Capítulo III',
+      titulo: 'El Bosque Respira',
+      emoji: '🌱',
+      texto: `<p>La última inscripción roja se apaga y el árbol hace algo que ${N()} va a recordar siempre: respira. No como respiran los animales, sino de otra manera, expandiéndose y contrayéndose apenas, como un pecho que por fin puede llenarse de aire.</p>
+<p>El latido se vuelve regular. Constante. Fuerte.</p>
+<p>${N()} sale de la cavidad y ve el cambio en tiempo real: la corteza recupera su color, las hojas que caían se detienen en el aire y vuelven a las ramas, y en las raíces brotan flores pequeñas y blancas que huelen a tierra después de lluvia.</p>
+<p>Pero antes de que pueda terminar de asimilar lo que pasó, el bosque tiembla. No un temblor de tierra: uno de advertencia. Desde la dirección por donde vino, llega un sonido que congela el aire.</p>`,
+      opciones: [
+        { texto: 'Investigar qué causó el temblor', siguiente: 'amenaza_exterior' },
+        { texto: 'Preguntarle al árbol qué está pasando', siguiente: 'amenaza_arbol' }
+      ],
+      progreso: 78
+    },
+
+    amenaza_arbol: {
+      capitulo: 'Capítulo III',
+      titulo: 'Lo que el Árbol Sabe',
+      emoji: '⚠️',
+      texto: `<p>El árbol responde antes de que ${N()} termine de formular la pregunta: imágenes de alguien que lleva años buscando el corazón del bosque. No para sanarlo. Para tomar lo que hay adentro.</p>
+<p>Es alguien que sabe lo que el Árbol Primero puede dar: memoria antigua, poder sobre las cosas vivas, la posibilidad de hablar con cualquier ser del bosque. Alguien que creyó que el fragmento de metal lo debilitaría lo suficiente para poder entrar.</p>
+<p>Y ahora que el árbol está sano, ese alguien lo sabe. Y viene.</p>
+<p>${S('"¿Qué hago?"')}, pregunta ${N()}.</p>
+<p>El árbol no le da una estrategia. Le da algo mejor: confianza. <em>Vos ya sabés lo que tenés que hacer</em>, le dice sin palabras.</p>`,
+      opciones: [
+        { texto: 'Esperar al intruso en el claro y enfrentarlo', siguiente: 'confrontacion' },
+        { texto: 'Esconderse adentro del árbol y actuar desde ahí', siguiente: 'confrontacion_interior' }
+      ],
+      progreso: 83
+    },
+
+    amenaza_exterior: {
+      capitulo: 'Capítulo III',
+      titulo: 'El Que Llegó Tarde',
+      emoji: '👤',
+      texto: `<p>${N()} sigue el sonido hasta encontrar a un hombre de mediana edad con ropa de ciudad completamente fuera de lugar en el bosque. Lleva herramientas que no debería tener acá: instrumentos de metal con inscripciones similares al fragmento que acaba de neutralizar.</p>
+<p>Cuando la ve, se detiene. Mira el árbol florecido detrás de ${N()} y entiende lo que pasó.</p>
+<p>${S('"Llegaste primero"')}, dice. No con rabia, sino con algo más complicado. Tal vez decepción. Tal vez alivio.</p>
+<p>${S('"¿Quién sos?"')}, pregunta ${N()}.</p>
+<p>El hombre baja las herramientas lentamente. ${S('"Alguien que lleva veinte años buscando esto por las razones equivocadas. Y que acaba de verlo terminado por las correctas."')}</p>`,
+      opciones: [
+        { texto: 'Escucharlo — las razones equivocadas a veces vienen de heridas reales', siguiente: 'hombre_ciudad_historia' },
+        { texto: 'Decirle que se vaya y no vuelva', siguiente: 'confrontacion' }
+      ],
+      progreso: 83
+    },
+
+    hombre_ciudad_historia: {
+      capitulo: 'Capítulo III',
+      titulo: 'Veinte Años de Error',
+      emoji: '📖',
+      texto: `<p>El hombre se llama Dael. Perdió a su hermana en el incendio de hace diez años, el mismo que retuvo a Aran en el bosque. Pasó dos décadas creyendo que si tomaba el poder del Árbol Primero podría de alguna manera revertir lo que pasó, o al menos entender por qué pasó.</p>
+<p>${S('"El poder no trae a nadie de vuelta"')}, dice ${N()}, aunque no es algo que aprendió antes de esta noche.</p>
+<p>${S('"Lo sé ahora"')}, responde Dael. Y en su voz hay algo que se rompe limpiamente, como madera vieja que por fin cede. ${S('"¿Cómo hiciste para sanar el árbol?"')}</p>
+<p>El medallón vibra. El bosque escucha. Y ${N()} tiene la sensación de que esta conversación era parte del plan desde el principio.</p>`,
+      opciones: [
+        { texto: 'Contarle lo que hizo — el conocimiento compartido sana más que el guardado', siguiente: 'resolucion_compasion' }
+      ],
+      progreso: 88
+    },
+
+    confrontacion_interior: {
+      capitulo: 'Capítulo III',
+      titulo: 'Desde Adentro',
+      emoji: '🌀',
+      texto: `<p>${N()} entra de nuevo a la cavidad del árbol y espera. Puede sentir el bosque a su alrededor como nunca antes: los pasos del intruso sobre las raíces, la tensión en los árboles cercanos que se preparan para algo.</p>
+<p>Cuando el hombre llega al claro y ve el árbol florecido, su confusión le da a ${N()} exactamente el tiempo que necesita. Desde adentro del árbol, con las manos sobre la madera interior, descubre que puede hacer algo que no sabía que podía: hablar a través del árbol.</p>
+<p>Su voz sale de las raíces, de las ramas, de todas partes al mismo tiempo.</p>
+<p>${S('"Este bosque tiene memoria"')}, dice, y su propia voz le suena distinta, más antigua. ${S('"¿Qué traés vos?"')}</p>`,
+      opciones: [
+        { texto: 'Escuchar la respuesta del hombre antes de actuar', siguiente: 'hombre_ciudad_historia' }
+      ],
+      progreso: 88,
+      poder: 'Hablar a través de los árboles'
+    },
+
+    confrontacion: {
+      capitulo: 'Capítulo III',
+      titulo: 'El Umbral Defendido',
+      emoji: '⚔️',
+      texto: `<p>${N()} se planta entre el árbol y el intruso.</p>
+<p>Lo que viene no es una pelea en el sentido convencional. El hombre tiene sus herramientas y ${N()} tiene lo que acaba de despertar en ${el()}. Ninguno de los dos está completamente ${seguro()} de lo que el otro puede hacer.</p>
+<p>Pero hay algo que ${N()} tiene y el otro no: el bosque está de su lado. Las raíces se mueven, lentamente, bloqueando el paso. Las ramas bajan creando una pared de hojas. No para aplastar sino para contener.</p>
+<p>El hombre mira todo eso y baja las herramientas.</p>
+<p>${S('"No vine a pelear"')}, dice finalmente. Y en su voz hay algo que ${N()} no esperaba encontrar: agotamiento genuino.</p>`,
+      opciones: [
+        { texto: 'Escucharlo ahora que bajó las herramientas', siguiente: 'hombre_ciudad_historia' },
+        { texto: 'Pedirle que se vaya y no regrese', siguiente: 'final_guardian' }
+      ],
+      progreso: 88
+    },
+
+    // ── FINALES ──────────────────────────────────────────
+    resolucion_compasion: {
+      tipo: 'final',
+      titulo: 'Final: Lo que el Bosque Recuerda',
+      emoji: '🌿',
+      texto: `<p>${N()} le cuenta a Dael todo lo que vivió esa noche. El estanque, la anciana, el árbol, las inscripciones. Y mientras habla, nota que Dael escucha de una manera que hace tiempo no escuchaba: sin defenderse, sin planear, solo recibiendo.</p>
+<p>Cuando termina, hay silencio. Luego Dael dice algo que ${N()} no esperaba: ${S('"¿Creés que Aran sigue aquí?"')}</p>
+<p>Y sí. Aran sigue ahí, en el borde del claro, mirando a su hermano mayor con una expresión que no necesita palabras.</p>
+<p>Lo que pasa entre ellos no es algo que ${N()} pueda ni deba describir. Solo lo observa desde lejos, con el medallón cálido en su pecho y el árbol floreciendo detrás de ${el()} en la noche que empieza a dar paso al amanecer.</p>
+<p>Cuando regresa a casa antes de que salga el sol, lleva consigo algo que no tenía antes de esta noche: la certeza de que el mundo es más ancho y más hondo de lo que le habían dicho, y que ${el()} tiene lugar en él.</p>
+<p><em>Algunas historias no terminan. Solo cambian de forma.</em></p>`
+    },
+
+    final_guardian: {
+      tipo: 'final',
+      titulo: `Final: ${tituloGuardian()}`,
+      emoji: '🌳',
+      texto: `<p>Dael se va. Mira hacia atrás una sola vez antes de desaparecer entre los árboles, y en su cara hay algo difícil de leer, mezcla de derrota y algo que podría ser el principio de la paz.</p>
+<p>${N()} se queda ${solo()} en el claro con el árbol floreciendo a sus espaldas. El amanecer empieza a filtrar luz verde a través de las hojas, ese verde particular que solo existe en los bosques al amanecer, cuando el mundo todavía no decidió si es de noche o de día.</p>
+<p>El medallón pulsa una vez, despacio, como un acuerdo.</p>
+<p>${N()} entiende sin que nadie se lo diga que esto no fue una aventura de una sola noche. Fue una presentación. El bosque ${lo()} encontró, ${lo()} probó y ${lo()} reconoció.</p>
+<p>Va a volver. No como visitante sino como parte de esto.</p>
+<p>Camina hacia casa con el sol saliendo detrás de ${el()} y el bosque despidiéndol${generoJugador === 'm' ? 'o' : 'a'} con el sonido de hojas y agua y algo que, si prestás atención, suena exactamente como su nombre.</p>
+<p><em>Los bosques eligen a sus ${generoJugador === 'm' ? 'guardianes' : 'guardianas'} con cuidado. Raramente se equivocan.</em></p>`
+    },
+
+    sanacion_sin_confrontacion: {
+      tipo: 'final',
+      titulo: 'Final: La Noche Completa',
+      emoji: '🌙',
+      texto: `<p>El bosque no necesita más de ${N()} esta noche. Lo que tenía que hacerse, se hizo.</p>
+<p>Camina de vuelta por el camino por donde vino, pero el bosque es diferente ahora: más luminoso, más presente, como alguien que acaba de despertar de una fiebre larga. Los árboles quemados que siguen vivos parecen tener más brotes que hace una hora. El estanque azul brilla con más intensidad.</p>
+<p>${N()} llega al umbral del bosque justo cuando el cielo empieza a aclararse en el horizonte. Se da vuelta una vez para mirar atrás.</p>
+<p>Entre los árboles, una figura translúcida levanta una mano en un gesto que podría ser un saludo o podría ser un agradecimiento. Aran. Después se disuelve en la luz del amanecer como niebla, y ${N()} entiende que lo pendiente ya no está pendiente.</p>
+<p>Entra a la casa de su abuela, se sienta en la cocina con una taza de té que no recuerda haber preparado, y espera a que el mundo despierte sin saber exactamente qué decir de la noche que acaba de vivir.</p>
+<p><em>Algunas cosas no tienen palabras todavía. Las palabras llegan después, siempre llegan después.</em></p>`
+    }
+  };
+}
+
+// ══════════════════════════════════════════════════════════
+//  MOTOR
+// ══════════════════════════════════════════════════════════
+let escenaActual = 'pantalla_nombre';
+
+function generarEstrellas() {
+  const cont = document.getElementById('stars');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.2 + 0.4;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*5}s;`;
+    cont.appendChild(s);
+  }
+  const fc = document.getElementById('fireflies');
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement('div');
+    f.className = 'firefly';
+    const dx = (Math.random() - 0.5) * 120;
+    const dy = (Math.random() - 0.5) * 120;
+    f.style.cssText = `top:${Math.random()*100}%;left:${Math.random()*100}%;--fly-dur:${4+Math.random()*8}s;--twink-dur:${1.5+Math.random()*3}s;--delay:${Math.random()*6}s;--dx:${dx}px;--dy:${dy}px;`;
+    fc.appendChild(f);
+  }
+}
+
+function renderEscena(id) {
+  if (id === 'pantalla_nombre') { renderNombre(); return; }
+
+  const historia = getHistoria();
+  const escena = historia[id];
+  if (!escena) { console.error('Escena no encontrada:', id); return; }
+
+  const content = document.getElementById('game-content');
+
+  if (escena.tipo === 'final') {
+    content.innerHTML = `
+      <div class="fade-in">
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <span class="big-emoji-final">${escena.emoji}</span>
+        <div class="chapter-label">✦ Fin ✦</div>
+        <div class="scene-title">${escena.titulo}</div>
+        <div class="divider"><div class="divider-line"></div><div class="divider-gem">◆</div><div class="divider-line"></div></div>
+        <div class="story-text">${escena.texto}</div>
+        ${poderesDescubiertos.length > 0 ? `
+          <div style="margin-top:1.5rem;border-top:1px solid rgba(58,125,68,0.2);padding-top:1.2rem;">
+            <div class="chapter-label" style="margin-bottom:0.8rem">✦ Poderes descubiertos ✦</div>
+            ${poderesDescubiertos.map(p => `<div class="poder-badge">✧ ${p}</div>`).join('')}
+          </div>` : ''}
+        <div style="text-align:center">
+          <button class="restart-btn" onclick="reiniciar()">✦ Jugar de Nuevo ✦</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Registrar poder si hay
+  if (escena.poder && !poderesDescubiertos.includes(escena.poder)) {
+    poderesDescubiertos.push(escena.poder);
+  }
+
+  const opcionesHTML = escena.opciones.map(op =>
+    `<button class="choice-btn" onclick="elegir('${op.siguiente}')">${op.texto}</button>`
+  ).join('');
+
+  const poderBadge = escena.poder ? `<div class="poder-badge">✧ Nuevo poder descubierto: ${escena.poder}</div>` : '';
+
+  content.innerHTML = `
+    <div class="fade-in">
+      <div class="progress-bar"><div class="progress-fill" style="width:${escena.progreso}%"></div></div>
+      ${escena.emoji ? `<div class="emoji-scene">${escena.emoji}</div>` : ''}
+      <div class="chapter-label">${escena.capitulo}</div>
+      <div class="scene-title">${escena.titulo}</div>
+      <div class="divider"><div class="divider-line"></div><div class="divider-gem">◆</div><div class="divider-line"></div></div>
+      <div class="story-text">${escena.texto}</div>
+      ${poderBadge}
+      <div class="choices">${opcionesHTML}</div>
+    </div>`;
+}
+
+function renderNombre() {
+  const content = document.getElementById('game-content');
+  content.innerHTML = `
+    <div class="fade-in">
+      <div style="text-align:center;font-size:3.5rem;margin-bottom:1rem;filter:drop-shadow(0 0 15px rgba(126,207,142,0.5))">🌿</div>
+      <div class="big-title">El Bosque<br>Eterno</div>
+      <div class="subtitle">una historia de fantasía interactiva</div>
+      <div class="divider"><div class="divider-line"></div><div class="divider-gem">✦</div><div class="divider-line"></div></div>
+      <p style="font-size:1rem;color:var(--text-dim);text-align:center;line-height:1.8;font-style:italic;">
+        El bosque tiene memoria.<br>Esta noche, vos también vas a tenerla.
+      </p>
+      <input class="name-input" id="nombre-input" type="text" maxlength="20" placeholder="Escribí tu nombre..." autocomplete="off" onkeydown="if(event.key==='Enter') iniciarJuego()">
+
+      <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+        <button id="btn-f" onclick="seleccionarGenero('f')" style="
+          flex:1;padding:0.7rem;border-radius:2px;cursor:pointer;font-family:'Crimson Text',serif;font-size:1rem;
+          transition:all 0.25s;border:1px solid rgba(58,125,68,0.5);
+          background:rgba(58,125,68,0.2);color:var(--name-color);">
+          ♀ Femenino
+        </button>
+        <button id="btn-m" onclick="seleccionarGenero('m')" style="
+          flex:1;padding:0.7rem;border-radius:2px;cursor:pointer;font-family:'Crimson Text',serif;font-size:1rem;
+          transition:all 0.25s;border:1px solid rgba(58,125,68,0.2);
+          background:transparent;color:var(--text-dim);">
+          ♂ Masculino
+        </button>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+      <button class="start-btn" onclick="iniciarJuego()">✦ Entrar al Bosque ✦</button>
+    </div>`;
+  setTimeout(() => { const inp = document.getElementById('nombre-input'); if (inp) inp.focus(); }, 400);
+}
+
+function seleccionarGenero(g) {
+  generoJugador = g;
+  const btnF = document.getElementById('btn-f');
+  const btnM = document.getElementById('btn-m');
+  if (!btnF || !btnM) return;
+  if (g === 'f') {
+    btnF.style.background = 'rgba(58,125,68,0.2)';
+    btnF.style.borderColor = 'rgba(58,125,68,0.5)';
+    btnF.style.color = 'var(--name-color)';
+    btnM.style.background = 'transparent';
+    btnM.style.borderColor = 'rgba(58,125,68,0.2)';
+    btnM.style.color = 'var(--text-dim)';
+  } else {
+    btnM.style.background = 'rgba(58,125,68,0.2)';
+    btnM.style.borderColor = 'rgba(58,125,68,0.5)';
+    btnM.style.color = 'var(--name-color)';
+    btnF.style.background = 'transparent';
+    btnF.style.borderColor = 'rgba(58,125,68,0.2)';
+    btnF.style.color = 'var(--text-dim)';
+  }
+}
+
+function iniciarJuego() {
+  const inp = document.getElementById('nombre-input');
+  const err = document.getElementById('error-msg');
+  const val = inp ? inp.value.trim() : '';
+  if (!val) { if (err) err.textContent = 'Escribí tu nombre para continuar.'; return; }
+  nombreJugador = val;
+  poderesDescubiertos = [];
+  renderConTransicion('prologo');
+}
+
+function elegir(siguiente) {
+  escenaActual = siguiente;
+  renderConTransicion(siguiente);
+}
+
+function reiniciar() {
+  nombreJugador = '';
+  generoJugador = 'f';
+  poderesDescubiertos = [];
+  escenaActual = 'pantalla_nombre';
+  renderConTransicion('pantalla_nombre');
+}
+
+function renderConTransicion(id) {
+  const content = document.getElementById('game-content');
+  content.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+  content.style.opacity = '0';
+  content.style.transform = 'translateY(10px)';
+  setTimeout(() => {
+    renderEscena(id);
+    content.style.opacity = '1';
+    content.style.transform = 'translateY(0)';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 320);
+}
+
+// Init
+generarEstrellas();
+renderEscena('pantalla_nombre');
+</script>
+</body>
+</html>
